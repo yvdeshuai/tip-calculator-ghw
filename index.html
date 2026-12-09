@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tip Calculator</title>
+<style>
+  * { box-sizing: border-box; }
+  body { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; background: #f4f6f8; color: #1f2937; margin: 0; display: flex; justify-content: center; padding: 40px 16px; }
+  .card { background: #fff; border-radius: 16px; box-shadow: 0 8px 30px rgba(0,0,0,.08); padding: 28px; width: 100%; max-width: 420px; }
+  h1 { font-size: 24px; margin: 0 0 4px; }
+  p.sub { color: #6b7280; margin: 0 0 20px; font-size: 14px; }
+  label { display: block; font-weight: 600; margin: 16px 0 6px; font-size: 14px; }
+  input[type="number"] { width: 100%; padding: 12px; font-size: 18px; border: 1px solid #d1d5db; border-radius: 10px; }
+  .tips { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+  .tips button { padding: 10px 0; border: 1px solid #d1d5db; border-radius: 10px; background: #f9fafb; font-size: 15px; cursor: pointer; }
+  .tips button.active { background: #111827; color: #fff; border-color: #111827; }
+  input[type="range"] { width: 100%; }
+  .split { display: flex; align-items: center; gap: 12px; }
+  .split button { width: 44px; height: 44px; font-size: 22px; border-radius: 10px; border: 1px solid #d1d5db; background: #f9fafb; cursor: pointer; }
+  .split span { font-size: 20px; font-weight: 700; min-width: 32px; text-align: center; }
+  .results { background: #111827; color: #fff; border-radius: 12px; padding: 18px; margin-top: 24px; }
+  .row { display: flex; justify-content: space-between; padding: 6px 0; font-size: 15px; }
+  .row strong { font-size: 18px; }
+  .row.total strong { font-size: 26px; }
+  button.reset { width: 100%; margin-top: 16px; padding: 12px; border: none; border-radius: 10px; background: #e5e7eb; font-size: 15px; cursor: pointer; }
+</style>
+</head>
+<body>
+  <main class="card">
+    <h1>Tip Calculator</h1>
+    <p class="sub">Enter the bill, adjust the tip, and split it between people.</p>
+    <label for="bill">Bill amount ($)</label>
+    <input id="bill" type="number" min="0" step="0.01" placeholder="0.00" value="100">
+    <label>Tip</label>
+    <div class="tips" id="tips">
+      <button data-tip="10">10%</button>
+      <button data-tip="15" class="active">15%</button>
+      <button data-tip="18">18%</button>
+      <button data-tip="20">20%</button>
+      <button data-tip="25">25%</button>
+    </div>
+    <label for="tipRange">Custom tip: <span id="tipLabel">15</span>%</label>
+    <input id="tipRange" type="range" min="0" max="30" step="1" value="15">
+    <label>Split between people</label>
+    <div class="split">
+      <button id="minus" type="button" aria-label="Fewer people">-</button>
+      <span id="peopleLabel">2</span>
+      <button id="plus" type="button" aria-label="More people">+</button>
+    </div>
+    <div class="results">
+      <div class="row"><span>Tip amount</span><strong id="tipAmount">$0.00</strong></div>
+      <div class="row"><span>Total (bill + tip)</span><strong id="total">$0.00</strong></div>
+      <div class="row total"><span>Each person pays</span><strong id="perPerson">$0.00</strong></div>
+    </div>
+    <button class="reset" id="reset" type="button">Reset</button>
+  </main>
+<script>
+  const billInput = document.getElementById('bill');
+  const tipRange = document.getElementById('tipRange');
+  const tipLabel = document.getElementById('tipLabel');
+  const tipAmountEl = document.getElementById('tipAmount');
+  const totalEl = document.getElementById('total');
+  const perPersonEl = document.getElementById('perPerson');
+  const peopleLabel = document.getElementById('peopleLabel');
+  let tipPercent = 15;
+  let people = 2;
+  function money(n) { return '$' + n.toFixed(2); }
+  function calculate() {
+    const bill = parseFloat(billInput.value) || 0;
+    const tip = bill * tipPercent / 100;
+    const total = bill + tip;
+    tipAmountEl.textContent = money(tip);
+    totalEl.textContent = money(total);
+    perPersonEl.textContent = money(total / people);
+    tipLabel.textContent = tipPercent;
+    peopleLabel.textContent = people;
+  }
+  document.querySelectorAll('#tips button').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      document.querySelectorAll('#tips button').forEach(function (b) { b.classList.remove('active'); });
+      btn.classList.add('active');
+      tipPercent = parseInt(btn.dataset.tip, 10);
+      tipRange.value = tipPercent;
+      calculate();
+    });
+  });
+  tipRange.addEventListener('input', function () {
+    tipPercent = parseInt(tipRange.value, 10);
+    document.querySelectorAll('#tips button').forEach(function (b) { b.classList.remove('active'); });
+    calculate();
+  });
+  document.getElementById('minus').addEventListener('click', function () { if (people > 1) { people--; calculate(); } });
+  document.getElementById('plus').addEventListener('click', function () { if (people < 20) { people++; calculate(); } });
+  billInput.addEventListener('input', calculate);
+  document.getElementById('reset').addEventListener('click', function () {
+    billInput.value = '';
+    tipPercent = 15;
+    tipRange.value = 15;
+    people = 2;
+    document.querySelectorAll('#tips button').forEach(function (b) { b.classList.toggle('active', b.dataset.tip === '15'); });
+    calculate();
+  });
+  calculate();
+</script>
+</body>
+</html>
